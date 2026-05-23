@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Yihan 的贪吃蛇 🌚</title>
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #0f0f23;
+        font-family: "Microsoft YaHei", sans-serif;
+        color: #0f0;
+    }
+    h1 { margin: 10px; text-shadow: 0 0 10px #0f0; }
+    #game {
+        border: 4px solid #0f0;
+        box-shadow: 0 0 20px #0f0;
+        background: #000;
+    }
+    #score {
+        font-size: 24px;
+        margin: 10px;
+    }
+    #game-over {
+        position: absolute;
+        font-size: 48px;
+        color: #f00;
+        text-shadow: 0 0 15px #f00;
+        display: none;
+    }
+</style>
+</head>
+<body>
+    <h1>Yihan 的贪吃蛇 🌚</h1>
+    <div id="score">分数: 0</div>
+    <canvas id="game" width="400" height="400"></canvas>
+    <div id="game-over">GAME OVER<br><small>按 R 重新开始</small></div>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const scoreElement = document.getElementById('score');
+const gameOverElement = document.getElementById('game-over');
+
+const grid = 20;
+let count = 0;
+let score = 0;
+
+let snake = [
+    {x: 160, y: 160},
+    {x: 140, y: 160},
+    {x: 120, y: 160}
+];
+
+let dx = grid;
+let dy = 0;
+
+let food = {x: 300, y: 300};
+
+function randomFood() {
+    food.x = Math.floor(Math.random() * (canvas.width / grid)) * grid;
+    food.y = Math.floor(Math.random() * (canvas.height / grid)) * grid;
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // 画蛇
+    snake.forEach((part, i) => {
+        ctx.fillStyle = i === 0 ? '#0f0' : '#0a0';
+        ctx.fillRect(part.x, part.y, grid, grid);
+    });
+    
+    // 画食物
+    ctx.fillStyle = '#f00';
+    ctx.fillRect(food.x, food.y, grid, grid);
+}
+
+function update() {
+    const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+    
+    // 撞墙
+    if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height) {
+        gameOver();
+        return;
+    }
+    
+    // 撞自己
+    for (let part of snake) {
+        if (head.x === part.x && head.y === part.y) {
+            gameOver();
+            return;
+        }
+    }
+    
+    snake.unshift(head);
+    
+    // 吃食物
+    if (head.x === food.x && head.y === food.y) {
+        score += 10;
+        scoreElement.textContent = `分数: ${score}`;
+        randomFood();
+    } else {
+        snake.pop();
+    }
+}
+
+function gameLoop() {
+    if (++count < 8) return;  // 控制速度
+    count = 0;
+    
+    update();
+    draw();
+}
+
+function gameOver() {
+    clearInterval(gameInterval);
+    gameOverElement.style.display = 'block';
+}
+
+document.addEventListener('keydown', e => {
+    switch(e.key) {
+        case 'ArrowUp':    if (dy !== grid) { dx = 0; dy = -grid; } break;
+        case 'ArrowDown':  if (dy !== -grid) { dx = 0; dy = grid; } break;
+        case 'ArrowLeft':  if (dx !== grid) { dx = -grid; dy = 0; } break;
+        case 'ArrowRight': if (dx !== -grid) { dx = grid; dy = 0; } break;
+        case 'r':
+        case 'R':
+            if (gameOverElement.style.display === 'block') location.reload();
+            break;
+    }
+});
+
+randomFood();
+const gameInterval = setInterval(gameLoop, 1000/60);
+</script>
+</body>
+</html>
